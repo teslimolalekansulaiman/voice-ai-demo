@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>WebSocket Test</title>
+</head>
+<body>
+  <h2>WebSocket Test</h2>
+
+  <input id="msg" placeholder="Type message" />
+  <button onclick="send()">Send</button>
+
+  <pre id="log"></pre>
+
+  <script>
+  let ws
+
+  function connect() {
+    ws = new WebSocket("ws://localhost:8000/ws")
+
+    ws.onopen = () => log("✅ WebSocket connected")
+
+    ws.onmessage = (event) => {
+      log("📨 Server: " + event.data)
+    }
+
+    ws.onclose = () => {
+      log("🔌 WebSocket closed — reconnecting...")
+      setTimeout(connect, 1000)
+    }
+
+    ws.onerror = (err) => {
+      log("❌ WebSocket error")
+      ws.close()
+    }
+  }
+
+  function send() {
+    if (ws.readyState === WebSocket.OPEN) {
+      const msg = document.getElementById("msg").value
+      ws.send(msg)
+      //log("📤 Client: " + msg)
+    } else {
+      log("⚠️ WebSocket not ready")
+    }
+  }
+
+  function log(text) {
+    document.getElementById("log").textContent += text + "\n"
+  }
+
+  connect()
+</script>
+
+</body>
+</html>
